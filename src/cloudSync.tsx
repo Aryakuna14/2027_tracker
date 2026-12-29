@@ -39,7 +39,8 @@ export function CloudSyncPanel({ data, onRemoteData, onStatusChange, visible = t
   const [user, setUser] = useState<User | null>(null);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [mode, setMode] = useState<'signin' | 'signup'>('signin');
+  const [mode, setMode] = useState<'signin' | 'signup' | 'recover'>('signin');
+  const [recoveryReady, setRecoveryReady] = useState(false);
   const [status, setStatus] = useState('Not connected');
   const [error, setError] = useState('');
   const [revision, setRevision] = useState<number | null>(null);
@@ -58,8 +59,9 @@ export function CloudSyncPanel({ data, onRemoteData, onStatusChange, visible = t
       if (sessionError) setError(sessionError.message);
       setUser(result.session?.user ?? null);
     });
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
       setUser(session?.user ?? null);
+      if (event === 'PASSWORD_RECOVERY') setRecoveryReady(true);
       if (!session) { setReady(false); setRevision(null); setRemote(null); setConflict(false); setStatus('Not connected'); }
     });
     return () => listener.subscription.unsubscribe();
@@ -103,6 +105,12 @@ export function CloudSyncPanel({ data, onRemoteData, onStatusChange, visible = t
     if (!supabase) return;
     setError(''); setStatus('Connecting…');
     try {
+      if (mode === 'recover') {
+        const { error: recoveryError } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: window.location.href.split('#')[0].split('?')[0] });
+        if (recoveryError) throw recoveryError;
+        setStatus('Password reset email sent. Open its link in this browser to choose a new password.');
+        return;
+      }
       const { data: result, error: authError } = mode === 'signin'
         ? await supabase.auth.signInWithPassword({ email: email.trim(), password })
         : await supabase.auth.signUp({ email: email.trim(), password });
@@ -110,6 +118,26 @@ export function CloudSyncPanel({ data, onRemoteData, onStatusChange, visible = t
       if (!result.session) { setStatus('Check your email to confirm the account, then sign in.'); return; }
       setUser(result.user); setStatus('Checking cloud workspace…');
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Could not connect.'); setStatus('Sync unavailable'); }
+  };
+
+  const updateRecoveredPassword = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!supabase) return;
+    setError('');
+    const { error: updateError } = await supabase.auth.updateUser({ password });
+    if (updateError) { setError(updateError.message); return; }
+    setPassword(''); setRecoveryReady(false); setMode('signin'); setStatus('Password updated. You can continue using your account.');
+  };
+
+  const deleteCloudAccount = async () => {
+    if (!supabase || !user) return;
+    const confirmed = window.confirm('Delete your cloud account and synced workspace? This cannot be undone. Your local IndexedDB data and downloaded backups will remain on this device and must be deleted separately if you want them removed.');
+    if (!confirmed) return;
+    setError(''); setStatus('Deleting cloud account…');
+    const { error: deleteError } = await supabase.rpc('delete_my_account');
+    if (deleteError) { setError(`Could not delete cloud account: ${deleteError.message}`); setStatus('Account deletion failed'); return; }
+    await supabase.auth.signOut();
+    setStatus('Cloud account and synced workspace deleted. Local data remains on this device.');
   };
 
   const choose = async (choice: 'local' | 'cloud' | 'merge') => {
@@ -152,11 +180,15 @@ export function CloudSyncPanel({ data, onRemoteData, onStatusChange, visible = t
   if (!supabase) return visible ? <section className="panel settings-panel"><h3>Cloud sync setup needed</h3><p>Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to .env.local, then restart Vite.</p></section> : null;
   return <section style={{ display: visible ? undefined : 'none' }} className="panel settings-panel cloud-sync-panel">
     <div className="section-heading"><div><h3>Cloud sync</h3><span>Private workspace sync with Supabase Auth and row-level security.</span></div><strong className="sync-status">{navigator.onLine ? status : 'Offline · local changes continue'}</strong></div>
-    {!user ? <form className="cloud-auth-form" onSubmit={(event) => { event.preventDefault(); void connect(); }}>
+    {recoveryReady ? <form className="cloud-auth-form" onSubmit={(event) => void updateRecoveredPassword(event)}>
+      <p className="recovery-note">Choose a new password for your account.</p>
+      <label className="form-field"><span>New password</span><input type="password" autoComplete="new-password" minLength={8} required value={password} onChange={(event) => setPassword(event.target.value)} /></label>
+      <div className="section-actions"><button className="primary-button">Update password</button></div>
+    </form> : !user ? <form className="cloud-auth-form" onSubmit={(event) => { event.preventDefault(); void connect(); }}>
       <label className="form-field"><span>Email</span><input type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} /></label>
-      <label className="form-field"><span>Password</span><input type="password" autoComplete={mode === 'signin' ? 'current-password' : 'new-password'} minLength={8} required value={password} onChange={(event) => setPassword(event.target.value)} /></label>
-      <div className="section-actions"><button className="primary-button">{mode === 'signin' ? 'Sign in' : 'Create account'}</button><button type="button" className="text-button" onClick={() => setMode(mode === 'signin' ? 'signup' : 'signin')}>{mode === 'signin' ? 'Create account' : 'Back to sign in'}</button></div>
-    </form> : <div className="cloud-account"><span>Signed in as <strong>{user.email}</strong></span>{conflict && remote && <div className="sync-conflict"><strong>Choose a copy to continue</strong><p>Cloud revision {remote.revision}, updated {new Date(remote.updated_at).toLocaleString()}. Merge combines records by ID and keeps the most recently edited version for matching IDs.</p><div className="section-actions"><button className="secondary-button" onClick={() => void choose('local')}>Keep this device</button><button className="secondary-button" onClick={() => void choose('cloud')}>Use cloud copy</button><button className="primary-button" onClick={() => void choose('merge')}>Merge records</button></div></div>}<button className="secondary-button" onClick={() => void supabase.auth.signOut()}>Sign out</button></div>}
+      {mode !== 'recover' && <label className="form-field"><span>Password</span><input type="password" autoComplete={mode === 'signin' ? 'current-password' : 'new-password'} minLength={8} required value={password} onChange={(event) => setPassword(event.target.value)} /></label>}
+      <div className="section-actions"><button className="primary-button">{mode === 'signin' ? 'Sign in' : mode === 'signup' ? 'Create account' : 'Send reset email'}</button><button type="button" className="text-button" onClick={() => { setError(''); setMode(mode === 'signin' ? 'signup' : 'signin'); }}>{mode === 'signin' ? 'Create account' : 'Back to sign in'}</button>{mode === 'signin' && <button type="button" className="text-button" onClick={() => { setError(''); setMode('recover'); }}>Forgot password?</button>}</div>
+    </form> : <div className="cloud-account"><span>Signed in as <strong>{user.email}</strong></span>{conflict && remote && <div className="sync-conflict"><strong>Choose a copy to continue</strong><p>Cloud revision {remote.revision}, updated {new Date(remote.updated_at).toLocaleString()}. Merge combines records by ID and keeps the most recently edited version for matching IDs.</p><div className="section-actions"><button className="secondary-button" onClick={() => void choose('local')}>Keep this device</button><button className="secondary-button" onClick={() => void choose('cloud')}>Use cloud copy</button><button className="primary-button" onClick={() => void choose('merge')}>Merge records</button></div></div>}<div className="cloud-account-actions"><button className="secondary-button" onClick={() => void supabase.auth.signOut()}>Sign out</button><button className="danger-button" onClick={() => void deleteCloudAccount()}>Delete cloud account</button></div><small>Deleting your account removes the cloud workspace and authentication account. Local IndexedDB data and files you exported are not deleted.</small></div>}
     <small>Journal and wellbeing collections stay in IndexedDB and are excluded from sync. Sessions are managed by Supabase Auth. Cloud transport uses TLS; synced workspace data is not end-to-end encrypted.</small>
     {error && <div className="form-error">{error}</div>}
   </section>;

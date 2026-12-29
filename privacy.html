@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="theme-color" content="#111820" />
+  <title>Privacy · 2027 Personal OS</title>
+  <style>
+    :root{font:16px/1.65 "Segoe UI",Inter,system-ui,sans-serif;color:#e8edf3;background:#111820}*{box-sizing:border-box}body{margin:0}.wrap{max-width:800px;margin:0 auto;padding:56px 24px 80px}a{color:#8bbce5}h1,h2{line-height:1.2;letter-spacing:-.03em}h1{font-size:36px;margin:8px 0}h2{font-size:20px;margin:32px 0 8px}.eyebrow{font:12px ui-monospace,monospace;letter-spacing:.12em;color:#8bbce5}.updated,.note{color:#aebac6}.note{padding:14px 16px;border:1px solid #3d5367;border-radius:10px;background:#172532}.back{display:inline-block;margin-bottom:32px;text-decoration:none}li{margin:.4em 0}
+  </style>
+</head>
+<body><main class="wrap">
+  <a class="back" href="./">← Back to the app</a>
+  <div class="eyebrow">2027 PERSONAL OS</div><h1>Privacy policy</h1>
+  <p class="updated">Draft for product setup. The publisher must replace the contact placeholder and obtain jurisdiction-specific review before offering this service to customers.</p>
+  <p class="note"><strong>Publisher/contact:</strong> Replace this line with the legal publisher name and a monitored privacy contact before launch. This draft is not a statement that a commercial service is already operating.</p>
+  <h2>Information this app stores</h2>
+  <p>Entries and preferences are stored in IndexedDB in the browser profile where you use the app. Journal entries and wellbeing check-ins are local-only and are excluded from the cloud sync payload. Local browser storage is not encrypted by this app.</p>
+  <p>If you sign in and enable cloud sync, the other workspace collections and preferences are sent to the configured Supabase project. The cloud database stores one workspace per account and uses row-level security. TLS protects traffic in transit. Data is not end-to-end encrypted and Supabase project/database administrators can access stored workspace data.</p>
+  <p>Supabase Auth processes your email address and authentication/session information. The browser Supabase SDK persists session state in browser storage. Do not use a shared or untrusted browser profile for private records.</p>
+  <h2>Backups and deletion</h2>
+  <p>A JSON export contains all workspace records and preferences, including local-only journal and check-in records. Anyone who obtains an exported file may read it. Store it privately.</p>
+  <p>Deleting a cloud account through Settings removes the Supabase Auth account and its synced workspace. It does not delete IndexedDB data from any device or JSON files you downloaded. Clear those separately on each device and delete any backup copies you control.</p>
+  <h2>Use and sharing</h2>
+  <p>This app does not currently include analytics or advertising integrations. The hosting provider serves the static app, and Supabase processes configured cloud sync and authentication. Hosting and infrastructure providers may process service logs under their own terms.</p>
+  <h2>Retention and choices</h2>
+  <p>Local records remain in browser storage until you remove them or clear that browser profile. Cloud data remains until you delete your account or the project operator removes it. You can use the app without cloud sync; exporting and deleting browser data are separate actions.</p>
+  <p>For privacy questions or deletion help, contact the publisher at the address added above. Before launch, the operator must document applicable rights, response timelines, subprocessors, cross-border transfers, and any required legal basis for the jurisdictions served.</p>
+</main></body></html>
