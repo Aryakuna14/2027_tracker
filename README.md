@@ -16,6 +16,17 @@ npm run build
 npm run preview
 ```
 
+## GitHub Pages deployment
+
+Pushing to `main` runs the GitHub Actions workflow in `.github/workflows/deploy-pages.yml`. After the first successful run, the site is available at `https://aryakuna14.github.io/2027_tracker/`.
+
+For cloud sync in the hosted build, add these repository **Actions variables** under Settings → Secrets and variables → Actions → Variables:
+
+- `VITE_SUPABASE_URL` — the Supabase project URL.
+- `VITE_SUPABASE_ANON_KEY` — the publishable/anon client key. This value is included in the public browser bundle by design; never use a service-role key here.
+
+Then in Supabase Auth → URL Configuration, set the hosted site URL and allow `https://aryakuna14.github.io/2027_tracker/` as a redirect URL. The app remains local-first if the variables are absent, but cloud sync will show as unavailable.
+
 ## Data
 
 Use **Settings → Data & privacy** to download or restore a JSON backup. Restoring replaces the current browser workspace. Journal entries stay on this device, but browser storage is not encrypted; use a trusted device account and keep backups private.
