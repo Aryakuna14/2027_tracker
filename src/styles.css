@@ -50,3 +50,16 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .secondary-button,.today-button{border-width:2px;border-color:var(--border);background:var(--surface);color:var(--text)}.secondary-button:hover,.today-button:hover{border-color:var(--accent);background:var(--surface-2)}.light .secondary-button,.light .today-button{background:var(--surface);color:var(--text)}
 .search-box:focus-within,.form-field input:focus,.form-field select:focus,.form-field textarea:focus{border-color:var(--accent);box-shadow:none}.toggle-switch.on{background:var(--accent)}
 .year-note{border-radius:3px}.sidebar .profile-row{border-top:2px solid var(--border)}.eyebrow,.nav-label{font-family:var(--mono);font-weight:700;letter-spacing:.14em}.status-pill{border-radius:2px}.privacy-note{border-top:1px solid var(--border-soft)}
+
+/* Softer finish: retain the grey palette and gradient, ease the geometry and display weight. */
+:root{--radius:12px;--heading:"Segoe UI Variable","Segoe UI",Inter,system-ui,sans-serif}
+.app-shell{--radius:12px;--heading:"Segoe UI Variable","Segoe UI",Inter,system-ui,sans-serif;font-family:"Segoe UI Variable","Segoe UI",Inter,system-ui,sans-serif}
+.app-shell h1,.app-shell h2,.app-shell h3,.brand-copy strong{font-family:var(--heading);font-weight:650;letter-spacing:-.025em}
+.page-heading h1{font-size:32px;letter-spacing:-.035em}.hero-top h2{font-size:29px;letter-spacing:-.035em}.section-heading h3,.panel-heading h3{letter-spacing:-.02em}
+.sidebar{border-right:1px solid var(--border)}.topbar{border-bottom:1px solid var(--border);backdrop-filter:none;background:var(--bg)}
+.brand-mark{border:0;border-radius:9px}.workspace-switch{border:1px solid var(--border);border-radius:9px}
+.nav-item{border-radius:8px;font-weight:550}.nav-item.active{border:1px solid transparent;border-left:2px solid var(--accent);border-radius:8px;background:var(--accent-bg);color:var(--text)}.nav-item.active:before{display:none}.light .nav-item.active{background:var(--accent-bg);color:var(--text)}
+.panel,.metric-card,.data-actions>div,.search-box,.form-field input,.form-field select,.form-field textarea,.settings-form-grid input,.settings-form-grid select{border-radius:10px;box-shadow:none}.panel,.metric-card{border-width:1px}.overview-hero{border-width:1px;border-radius:12px}
+.quick-add,.primary-button,.secondary-button,.today-button,.danger-button{border-radius:8px;font-weight:650;letter-spacing:0}.quick-add,.primary-button{border-width:1px}.quick-add:hover,.primary-button:hover{transform:none}.secondary-button,.today-button{border-width:1px}.light .brand-mark{color:#fff}
+.search-box:focus-within,.form-field input:focus,.form-field select:focus,.form-field textarea:focus{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+.year-note{border-radius:9px}.sidebar .profile-row{border-top:1px solid var(--border)}.eyebrow,.nav-label{letter-spacing:.1em}.status-pill{border-radius:999px}.privacy-note{border-top:1px solid var(--border-soft)}
