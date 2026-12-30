@@ -23,7 +23,7 @@ const navGroups = [
     ['Academics & GATE', BookOpen], ['Engineering & Projects', BriefcaseBusiness], ['Finance', Coins],
     ['Fitness', Dumbbell], ['Personal Life', Sparkles], ['Mental Wellbeing', Heart],
   ] },
-  { label: 'SYSTEM', items: [['Habits', Activity], ['Analytics', BarChart3], ['Settings', Settings]] },
+  { label: 'SYSTEM', items: [['Habits', Activity], ['Analytics', BarChart3]] },
 ] as const;
 
 const baseData = (): AppData => ({
